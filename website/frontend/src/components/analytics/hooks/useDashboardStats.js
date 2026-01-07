@@ -1,6 +1,7 @@
 // src/hooks/useDashboardStats.js
 import { useEffect, useMemo, useState } from "react";
 import api from "../../../api/axios";
+import { normalizeRowsUnits, toPercent } from "../../../utils/units"
 
 function sum(arr, key) {
   return (arr || []).reduce((acc, r) => acc + (Number(r?.[key]) || 0), 0);
@@ -44,10 +45,24 @@ export function useDashboardStats(monitorId) {
   const stats = useMemo(() => {
     if (!data) return [];
 
-    const consD = data._computed_energy_consumption_daily || [];
-    const prodD = data._computed_energy_production_daily || [];
-    const resD  = data._computed_energy_reserves_daily || [];
-    const solD  = data._computed_solar_panel_data_daily || [];
+    const consD = normalizeRowsUnits(data?._computed_energy_consumption_daily) || [];
+    const prodD = normalizeRowsUnits(data?._computed_energy_production_daily) || [];
+    const resD = normalizeRowsUnits(data?._computed_energy_reserves_daily) || [];
+    const envD = normalizeRowsUnits(data?._computed_environmental_data_daily) || [];
+    const solD = normalizeRowsUnits(data?._computed_solar_panel_data_daily) || [];
+
+    const consM = normalizeRowsUnits(data?._computed_energy_consumption_monthly) || [];
+    const prodM = normalizeRowsUnits(data?._computed_energy_production_monthly) || [];
+    const resM = normalizeRowsUnits(data?._computed_energy_reserves_monthly) || [];
+    const envM = normalizeRowsUnits(data?._computed_environmental_data_monthly) || [];
+    const solM = normalizeRowsUnits(data?._computed_solar_panel_data_monthly) || [];
+
+    const consY = normalizeRowsUnits(data?._computed_energy_consumption_yearly) || [];
+    const prodY = normalizeRowsUnits(data?._computed_energy_production_yearly) || [];
+    const resY = normalizeRowsUnits(data?._computed_energy_reserves_yearly) || [];
+    const envY = normalizeRowsUnits(data?._computed_environmental_data_yearly) || [];
+    const solY = normalizeRowsUnits(data?._computed_solar_panel_data_yearly) || [];
+
 
     const cons7 = lastN(consD, 7);
     const prod7 = lastN(prodD, 7);

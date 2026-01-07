@@ -40,13 +40,13 @@ export default function SystemLogsPage() {
     let list = logs;
 
     if (e) {
-      list = list.filter((row) => (row.User_Email).toLowerCase().includes(e));
+      list = list.filter((row) => (row.Actor_Email).toLowerCase().includes(e));
     }
 
     if (s) {
       list = list.filter((row) => {
         const details = (row.Details).toLowerCase();
-        const email = (row.User_Email).toLowerCase();
+        const email = (row.Actor_Email).toLowerCase();
         const dt = (row.Datetime).toLowerCase();
         const id = String(row.Log_ID).toLowerCase();
         return details.includes(s) || email.includes(s) || dt.includes(s) || id.includes(s);
@@ -67,7 +67,7 @@ export default function SystemLogsPage() {
             className="logs-input"
             value={emailFilter}
             onChange={(e) => setEmailFilter(e.target.value)}
-            placeholder="Filter by User Email"
+            placeholder="Filter by Actor Email"
           />
           <input
             className="logs-input"
@@ -92,9 +92,9 @@ export default function SystemLogsPage() {
             <thead>
               <tr>
                 <th>Log_ID</th>
-                <th>User_Email</th>
+                <th>Actor Email</th>
                 <th>Details</th>
-                <th>Datetime</th>
+                <th>Timestamp</th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +108,7 @@ export default function SystemLogsPage() {
                 filtered.map((row) => (
                   <tr key={row.Log_ID}>
                     <td>{row.Log_ID}</td>
-                    <td>{row.User_Email}</td>
+                    <td>{row.Actor_Email}</td>
                     <td className="logs-details-cell">
                       <pre className="logs-details">{row.Details}</pre>
                     </td>

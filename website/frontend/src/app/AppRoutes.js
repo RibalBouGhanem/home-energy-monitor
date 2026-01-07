@@ -19,6 +19,7 @@ import UsersList from "../pages/admin/UsersList";
 import UserCreate from "../pages/admin/UserCreate";
 import HousesList from "../pages/admin/HousesList";
 import MonitorsList from "../pages/admin/MonitorsList";
+import MonitorAdd from "../pages/admin/MonitorAdd";
 import ReadingsExplorer from "../pages/admin/ReadingsExplorer";
 import SystemLogsPage from "../pages/admin/SystemLogs";
 
@@ -45,6 +46,7 @@ export default function AppRoutes() {
           <Route path="users/new" element={<UserCreate />} />
           <Route path="houses" element={<HousesList />} />
           <Route path="monitors" element={<MonitorsList />} />
+          <Route path="monitors/add" element={<MonitorAdd />} />
           <Route path="readings" element={<ReadingsExplorer />} />
           <Route path="system-logs" element={<SystemLogsPage />} />
         </Route>

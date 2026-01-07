@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {Link} from "react-router-dom";
 import api from "../../api/axios";
 import { useNavigate } from "react-router-dom";
 import SearchableSelect from "../../components/SearchableSelect";
+import MonitorAdd from "./MonitorAdd";
 
 import "../../styles/AdminPages.css";
 import "../../styles/MonitorsList.css";
@@ -26,7 +28,6 @@ export default function MonitorsList() {
   const [editLocation, setEditLocation] = useState("");
   const [editStatus, setEditStatus] = useState("offline");
   const [editMicro, setEditMicro] = useState("");
-  const [editInstallDate, setEditInstallDate] = useState("");
   const [saving, setSaving] = useState(false);
 
   // ====== Helpers ======
@@ -66,12 +67,21 @@ export default function MonitorsList() {
     loadMonitors();
   }, []);
 
+  const getEmirateFromLocation = (loc) => {
+    const s = loc.toString().trim();
+    return normalize(s.split("-")[0]).trim();
+  };
+  const cap = (s) => {
+  return s.toString().trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+};
+
+
   // Build dropdown options per column
-  const emailOptions = useMemo(() => monitors.map(getUserEmail).filter(Boolean), [monitors]);
-  const locationOptions = useMemo(() => ["Abu Dhabi", "Ajman", "Al Ain", "Dubai", "Fujairah", "Ras Al Khaimah", "Sharjah"], []);
-  const statusOptions = useMemo(() => monitors.map(getStatus).filter(Boolean), [monitors]);
-  const microOptions = useMemo(() => monitors.map(getMicro).filter(Boolean), [monitors]);
-  const installOptions = useMemo(() => monitors.map(getInstall).filter(Boolean), [monitors]);
+  const emailOptions = useMemo(() => [... new Set(monitors.map(getUserEmail).filter(Boolean))], [monitors]);
+  const locationOptions = useMemo(() => [... new Set(monitors.map((m) => cap(getEmirateFromLocation(getLocation(m)))).filter(Boolean))], [monitors]);
+  const statusOptions = useMemo(() => [...new Set(monitors.map(getStatus).filter(Boolean))], [monitors]);
+  const microOptions = useMemo(() =>[... new Set(monitors.map(getMicro).filter(Boolean))], [monitors]);
+  const installOptions = useMemo(() => [... new Set(monitors.map(getInstall).filter(Boolean))], [monitors]);
 
   const toggleSort = (key) => {
   if (sortKey === key) {
@@ -82,63 +92,58 @@ export default function MonitorsList() {
   }
 };
 
-
   
   // Actual row filtering: each filter only affects its own column
   const filtered = useMemo(() => {
-  const contains = (cell, typed) => normalize(cell).includes(normalize(typed).trim());
-  const getEmirateFromLocation = (loc) => {
-      const s = (loc ?? "").toString();
-      return normalize(s.split(/[-]/)[0]).trim();
+    const contains = (cell, typed) => normalize(cell).includes(normalize(typed).trim());
+
+    const rows = monitors.filter((m) => {
+      if (fEmail && !contains(getUserEmail(m), fEmail)) return false;
+      if (fLocation) {
+          const emirate = getEmirateFromLocation(getLocation(m));
+          const q = normalize(fLocation).trim();     // what user typed or selected
+          if (q && !(emirate.startsWith(q) || contains(getLocation(m), fLocation))) return false;
+        }
+      if (fStatus && !contains(getStatus(m), fStatus)) return false;
+      if (fMicro && !contains(getMicro(m), fMicro)) return false;
+      if (fInstall && !contains(getInstall(m), fInstall)) return false;
+      return true;
+    });
+
+    // sort by numeric monitor id if possible, else string compare fallback
+      const toNum = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
     };
 
-  const rows = monitors.filter((m) => {
-    if (fEmail && !contains(getUserEmail(m), fEmail)) return false;
-    if (fLocation) {
-        const emirate = getEmirateFromLocation(getLocation(m));
-        const q = normalize(fLocation).trim();     // what user typed or selected
-        if (q && !(emirate.startsWith(q) || contains(getLocation(m), fLocation))) return false;
-      }
-    if (fStatus && !contains(getStatus(m), fStatus)) return false;
-    if (fMicro && !contains(getMicro(m), fMicro)) return false;
-    if (fInstall && !contains(getInstall(m), fInstall)) return false;
-    return true;
-  });
+    const getCellBySortKey = (m) => {
+      // map sort keys to the values you already display
+      if (sortKey === "Monitor_ID") return getMonitorId(m);
+      if (sortKey === "User_Email") return getUserEmail(m);
+      if (sortKey === "Location") return getLocation(m);
+      if (sortKey === "Status") return getStatus(m);
+      if (sortKey === "Microprocessor_Type") return getMicro(m);
+      if (sortKey === "Installation_Date") return getInstall(m);
+      return "";
+    };
 
-  // sort by numeric monitor id if possible, else string compare fallback
-    const toNum = (v) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
+    rows.sort((a, b) => {
+      const av = getCellBySortKey(a);
+      const bv = getCellBySortKey(b);
 
-  const getCellBySortKey = (m) => {
-    // map sort keys to the values you already display
-    if (sortKey === "Monitor_ID") return getMonitorId(m);
-    if (sortKey === "User_Email") return getUserEmail(m);
-    if (sortKey === "Location") return getLocation(m);
-    if (sortKey === "Status") return getStatus(m);
-    if (sortKey === "Microprocessor_Type") return getMicro(m);
-    if (sortKey === "Installation_Date") return getInstall(m);
-    return "";
-  };
+      // numeric sort if both are numeric-looking
+      const aN = toNum(av);
+      const bN = toNum(bv);
 
-  rows.sort((a, b) => {
-    const av = getCellBySortKey(a);
-    const bv = getCellBySortKey(b);
+      let cmp = 0;
+      if (aN !== null && bN !== null) cmp = aN - bN;
+      else cmp = av.localeCompare(bv);
 
-    // numeric sort if both are numeric-looking
-    const aN = toNum(av);
-    const bN = toNum(bv);
+      return sortDir === "asc" ? cmp : -cmp;
+    });
 
-    let cmp = 0;
-    if (aN !== null && bN !== null) cmp = aN - bN;
-    else cmp = av.localeCompare(bv);
-
-    return sortDir === "asc" ? cmp : -cmp;
-  });
-
-  return rows;
-}, [monitors, fEmail, fLocation, fStatus, fMicro, fInstall, sortDir, sortKey]);
+    return rows;
+  }, [monitors, fEmail, fLocation, fStatus, fMicro, fInstall, sortDir, sortKey]);
 
 
   const clearFilters = () => {
@@ -159,9 +164,8 @@ export default function MonitorsList() {
     setEditId(getMonitorId(m));
     setEditUserEmail(getUserEmail(m));
     setEditLocation(getLocation(m));
-    setEditStatus(getStatus(m) || "offline");
+    setEditStatus(getStatus(m) || "Offline");
     setEditMicro(getMicro(m));
-    setEditInstallDate(getInstall(m));
     setEditOpen(true);
   };
 
@@ -183,7 +187,6 @@ export default function MonitorsList() {
         Location: editLocation.trim(),
         Status: editStatus,
         Microprocessor_Type: editMicro.trim(),
-        Installation_Date: editInstallDate || null,
       };
 
       const res = await api.put(`/api/monitors/${encodeURIComponent(editId)}`, payload);
@@ -222,13 +225,18 @@ export default function MonitorsList() {
           <button type="button" className="secondary-button" onClick={loadMonitors}>
             Refresh
           </button>
+          <div className="admin-page-header">
+            <Link className="cta-button" to="/admin/monitors/add">
+              Add Monitor
+            </Link>
+          </div>
         </div>
       </div>
 
       {/* Per-column filters */}
       <div className="monitors-filters">
         <SearchableSelect label="Owner Email" value={fEmail} onChange={setFEmail} options={emailOptions} />
-        <SearchableSelect label="Location" value={fLocation} onChange={setFLocation} options={locationOptions} />
+        <SearchableSelect label="Location" value={fLocation} onChange={(v) => { console.log("fLocation changed to:", v); setFLocation(v); }} options={locationOptions} />
         <SearchableSelect label="Status" value={fStatus} onChange={setFStatus} options={statusOptions} />
         <SearchableSelect label="Microprocessor" value={fMicro} onChange={setFMicro} options={microOptions} />
         <SearchableSelect label="Installed" value={fInstall} onChange={setFInstall} options={installOptions} />
@@ -341,11 +349,6 @@ export default function MonitorsList() {
               <div className="form-group">
                 <label htmlFor="edit-micro">Microprocessor Type</label>
                 <input id="edit-micro" type="text" value={editMicro} onChange={(e) => setEditMicro(e.target.value)} />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="edit-install-date">Installation Date</label>
-                <input id="edit-install-date" type="date" value={editInstallDate} onChange={(e) => setEditInstallDate(e.target.value)} />
               </div>
 
               <div className="modal-actions">

@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/axios"; // adjust if your axios file path differs
 import SearchableSelect from "./SearchableSelect"; // adjust if needed
+import { normalizeRowsUnits } from "../utils/units"
 
 function safeParse(json, fallback) {
   try {
@@ -86,16 +87,29 @@ export default function Reports() {
   }, [selectedMonitorId]);
 
   // Extract arrays safely
-  const consumptionDaily = data?._computed_energy_consumption_daily || [];
-  const productionDaily = data?._computed_energy_production_daily || [];
-  const solarDaily = data?._computed_solar_panel_data_daily || [];
-  const envDaily = data?._computed_environmental_data_daily || [];
+  const consD = normalizeRowsUnits(data?._computed_energy_consumption_daily) || [];
+  const prodD = normalizeRowsUnits(data?._computed_energy_production_daily) || [];
+  const resD = normalizeRowsUnits(data?._computed_energy_reserves_daily) || [];
+  const envD = normalizeRowsUnits(data?._computed_environmental_data_daily) || [];
+  const solD = normalizeRowsUnits(data?._computed_solar_panel_data_daily) || [];
+
+  const consM = normalizeRowsUnits(data?._computed_energy_consumption_monthly) || [];
+  const prodM = normalizeRowsUnits(data?._computed_energy_production_monthly) || [];
+  const resM = normalizeRowsUnits(data?._computed_energy_reserves_monthly) || [];
+  const envM = normalizeRowsUnits(data?._computed_environmental_data_monthly) || [];
+  const solM = normalizeRowsUnits(data?._computed_solar_panel_data_monthly) || [];
+
+  const consY = normalizeRowsUnits(data?._computed_energy_consumption_yearly) || [];
+  const prodY = normalizeRowsUnits(data?._computed_energy_production_yearly) || [];
+  const resY = normalizeRowsUnits(data?._computed_energy_reserves_yearly) || [];
+  const envY = normalizeRowsUnits(data?._computed_environmental_data_yearly) || [];
+  const solY = normalizeRowsUnits(data?._computed_solar_panel_data_yearly) || [];
 
   // Compute insights
-  const cons7 = useMemo(() => lastN(consumptionDaily, 7), [consumptionDaily]);
-  const prod7 = useMemo(() => lastN(productionDaily, 7), [productionDaily]);
-  const solar7 = useMemo(() => lastN(solarDaily, 7), [solarDaily]);
-  const env7 = useMemo(() => lastN(envDaily, 7), [envDaily]);
+  const cons7 = useMemo(() => lastN(consD, 7), [consD]);
+  const prod7 = useMemo(() => lastN(prodD, 7), [prodD]);
+  const solar7 = useMemo(() => lastN(solD, 7), [solD]);
+  const env7 = useMemo(() => lastN(envD, 7), [envD]);
 
   const cons7Total = useMemo(() => sum(cons7, "Total_Consumption"), [cons7]);
   const prod7Total = useMemo(() => sum(prod7, "Total_Production"), [prod7]);

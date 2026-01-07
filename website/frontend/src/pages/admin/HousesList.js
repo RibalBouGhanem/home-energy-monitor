@@ -38,7 +38,7 @@ export default function HousesList() {
     load();
   }, []);
 
-  const monitorOptions = useMemo(() => monitors.map((m) => getOwner(m)).filter(Boolean), [monitors]);
+  const emailOptions = useMemo(() => [... new Set(monitors.map(getOwner).filter(Boolean))], [monitors]);
   const locationOptions = useMemo(() => ["Abu Dhabi", "Ajman", "Al Ain", "Dubai", "Fujairah", "Ras Al Khaimah", "Sharjah"], []);
   const statusOptions = useMemo(() => ["Online", "Offline", "Maintenance"], []);
 
@@ -84,7 +84,7 @@ export default function HousesList() {
           label="Owner Email"
           value={fOwnerEmail}
           onChange={setFOwnerEmail}
-          options={monitorOptions}
+          options={emailOptions}
         />
         <SearchableSelect
           label="Location"

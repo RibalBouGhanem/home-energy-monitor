@@ -39,7 +39,7 @@ export default function DataTable({
     if (value == null) return "-";
 
     if (col.toLowerCase().includes("efficiency") || col.toLowerCase().includes("humidity")) {
-      return `${(value * 100).toFixed(1)}%`;
+      return `${(value).toFixed(1)}%`;
     }
     if (col.toLowerCase().includes("power") || col.toLowerCase().includes("value")) {
       return `${value} W`;

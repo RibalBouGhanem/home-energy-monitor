@@ -125,6 +125,7 @@ export default function SearchableSelect({
     setText(v);
     setOpen(true);
     // live filter the table as you type
+    setQuery(v);
     onChange(v);
   };
 
@@ -146,7 +147,7 @@ export default function SearchableSelect({
           value={open && searchable ? query : selectedLabel}
           placeholder={selectedLabel ? "" : placeholder}
           readOnly={!searchable}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleInput}
           onFocus={() => setOpen(true)}
         />
 

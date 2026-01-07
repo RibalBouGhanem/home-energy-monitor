@@ -7,8 +7,6 @@ export default function UserCreate() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [monitorType, setMonitorType] = useState("");
-  const [subscriptionType, setSubscriptionType] = useState("");
 
   const [error, setError] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -18,8 +16,6 @@ export default function UserCreate() {
     setName("");
     setPassword("");
     setPhoneNumber("");
-    setMonitorType("");
-    setSubscriptionType("");
   }
   
   const submit = async (e) => {
@@ -27,8 +23,9 @@ export default function UserCreate() {
     setError("");
 
     try {
-      const currentUser = JSON.parse(localStorage.getItem("user"));
-      await api.post("/api/accounts", { email, name, password, phoneNumber, monitorType, subscriptionType}, {headers : { 'x-user-email': currentUser.email }});
+      const actorEmail = JSON.parse(localStorage.getItem("user")).email;
+console.log()
+      await api.post("/api/accounts", { email, name, password, phoneNumber}, {headers : { 'x-user-email': actorEmail }});
 
 
       setError("success");
@@ -70,19 +67,7 @@ export default function UserCreate() {
           onChange={(e) => setPhoneNumber(e.target.value)}
         />
 
-        <input
-          placeholder="Monitor Type"
-          value={monitorType}
-          onChange={(e) => setMonitorType(e.target.value)}
-        />
-
-        <input
-          placeholder="Subscription Type"
-          value={subscriptionType}
-          onChange={(e) => setSubscriptionType(e.target.value)}
-        />
-
-        <button type="submit">Create</button>
+        <button className="post" type="submit">Create</button>
 
         {error && <p className={`submit-msg ${error}`}>{statusMsg}</p>}
       </form>

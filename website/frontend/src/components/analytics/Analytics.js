@@ -1,15 +1,9 @@
-// src/components/analytics/Analytics.jsx
 import React, { useMemo, useState } from "react";
-
 import MetricsGrid from "./MetricsGrid";
-
-// Your existing chart components
 import ChartCard from "../charts/ChartCard";
 import LineTimeChart from "../charts/LineTimeChart";
 import BarTimeChart from "../charts/BarTimeChart";
-
 import SearchableSelect from "../SearchableSelect";
-// Your backend hook (must exist in src/components/analytics/hooks/useAnalyticsData.js)
 import { useAnalyticsData } from "./hooks/useAnalyticsData";
 
 /** Safe JSON parse for localStorage */
@@ -28,13 +22,6 @@ function toMs(v) {
   return Number.isFinite(t) ? t : null;
 }
 
-/**
- * Normalizes rows into:
- * - ensures `Timestamp` is numeric ms for Chart.js
- * - sorts ascending by Timestamp
- *
- * dateKey is the preferred source field (e.g., "Timestamp", "Date_Calculated", "Date")
- */
 function normalizeTimeRows(rows, dateKey) {
   const src = Array.isArray(rows) ? rows : [];
   return src
@@ -48,9 +35,6 @@ function normalizeTimeRows(rows, dateKey) {
     .sort((a, b) => a.Timestamp - b.Timestamp);
 }
 
-/**
- * Normalizes monthly rows (Month/Year) into Timestamp for first of that month.
- */
 function normalizeMonthlyRows(rows) {
   const src = Array.isArray(rows) ? rows : [];
   return src
@@ -66,18 +50,14 @@ function normalizeMonthlyRows(rows) {
     .sort((a, b) => a.Timestamp - b.Timestamp);
 }
 
-/**
- * Merge monthly consumption & production by Timestamp so one chart can plot both.
- * Safe even if arrays are different lengths or missing months.
- */
-function mergeMonthly(consMonthly, prodMonthly) {
+function mergeDaily(consDaily, prodDaily) {
   const map = new Map();
 
-  (consMonthly || []).forEach((r) => {
+  (consDaily || []).forEach((r) => {
     map.set(r.Timestamp, { Timestamp: r.Timestamp, Total_Consumption: Number(r?.Total_Consumption) || 0 });
   });
 
-  (prodMonthly || []).forEach((r) => {
+  (prodDaily || []).forEach((r) => {
     const prev = map.get(r.Timestamp) || { Timestamp: r.Timestamp, Total_Consumption: 0 };
     map.set(r.Timestamp, { ...prev, Total_Production: Number(r?.Total_Production) || 0 });
   });
@@ -109,10 +89,7 @@ export default function Analytics() {
   const [selectedMonitorId, setSelectedMonitorId] = useState(monitorOptions[0]?.value);
 
   const analytics = useAnalyticsData(selectedMonitorId);
-  console.log(monitorOptions[selectedMonitorId]);
-  // 2) Fetch + computed values from backend hook
-
-  // Define EVERYTHING we use (no undefined variables)
+  
   const loading = analytics?.loading ?? false;
   const err = analytics?.err ?? "";
 
@@ -120,13 +97,12 @@ export default function Analytics() {
   const todayProd = Number(analytics?.todayProd) || 0;
 
   const solarTodayEff = Number(analytics?.solarTodayEff) || 0;
-  const avgTemp7 = Number(analytics?.avgTemp7) || 0;
-  const avgHumidity7 = Number(analytics?.avgHumidity7) || 0;
+  const todayRes = Number(analytics?.todayRes) || 0;
 
-  // Raw arrays (fallback to empty arrays)
   const consD = analytics?.consD || [];
   const prodD = analytics?.prodD || [];
   const resD = analytics?.resD || [];
+  const envD = analytics?.envD || [];
   const solD = analytics?.solD || [];
   const consM = analytics?.consM || [];
   const prodM = analytics?.prodM || [];
@@ -134,20 +110,20 @@ export default function Analytics() {
   // 3) Normalize datasets for charts (no undefined)
   const consDaily = useMemo(() => normalizeTimeRows(consD, "Timestamp"), [consD]);
   const prodDaily = useMemo(() => normalizeTimeRows(prodD, "Timestamp"), [prodD]);
+  const dailyMerged = useMemo(
+    () => mergeDaily(consDaily, prodDaily),
+    [consDaily, prodDaily]
+  );
 
   // Reserves daily often uses Timestamp/Date; normalize with "Timestamp" preference
   const reservesDaily = useMemo(() => normalizeTimeRows(resD, "Timestamp"), [resD]);
 
   // Solar daily uses Date_Calculated in your project schema
-  const solarDaily = useMemo(() => normalizeTimeRows(solD, "Date_Calculated"), [solD]);
+  const solarDaily = useMemo(() => normalizeTimeRows(solD, "Timestamp"), [solD]);
 
   // Monthly
   const consMonthly = useMemo(() => normalizeMonthlyRows(consM), [consM]);
   const prodMonthly = useMemo(() => normalizeMonthlyRows(prodM), [prodM]);
-  const monthlyMerged = useMemo(
-    () => mergeMonthly(consMonthly, prodMonthly),
-    [consMonthly, prodMonthly]
-  );
 
   return (
     <section className="analytics-section" id="analytics">
@@ -200,9 +176,8 @@ export default function Analytics() {
           metrics={[
             { value: `${todayCons.toFixed(2)} kWh`, label: "Today's Consumption" },
             { value: `${todayProd.toFixed(2)} kWh`, label: "Today's Production" },
+            { value: `${todayRes.toFixed(1)}kWh`, label: "Today's Reserves" },
             { value: `${solarTodayEff.toFixed(1)}%`, label: "Solar Efficiency (Today)" },
-            { value: `${avgTemp7.toFixed(1)}°C`, label: "Avg Temp (7d)" },
-            { value: `${avgHumidity7.toFixed(1)}%`, label: "Avg Humidity (7d)" },
           ]}
         />
 
@@ -215,9 +190,9 @@ export default function Analytics() {
             <LineTimeChart rows={prodDaily} xKey="Timestamp" yKeys={["Total_Production"]} />
           </ChartCard>
 
-          <ChartCard title="Monthly Consumption vs Production">
+          <ChartCard title="Daily Consumption vs Production">
             <LineTimeChart
-              rows={monthlyMerged}
+              rows={dailyMerged}
               xKey="Timestamp"
               yKeys={["Total_Consumption", "Total_Production"]}
             />

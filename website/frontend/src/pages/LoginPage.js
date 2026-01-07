@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-import ForgotPassword from "../components/forgotPassword";
 import "../styles/LoginPage.css"
 
 const LoginPage = () => {
@@ -110,8 +109,6 @@ const LoginPage = () => {
 								required
 							/>
 						</div>
-
-						<ForgotPassword />
 
 						<button type="submit" className="cta-button login-submit">
 							Log In

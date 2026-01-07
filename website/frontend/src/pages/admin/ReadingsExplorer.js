@@ -7,6 +7,7 @@ import ChartCard from "../../components/charts/ChartCard";
 import LineTimeChart from "../../components/charts/LineTimeChart";
 import "../../styles/AdminPages.css";
 import "../../styles/ReadingsExplorer.css";
+import { normalizeRowsUnits } from "../../utils/units"
 
 function useQuery() {
   const { search } = useLocation();
@@ -110,9 +111,8 @@ const consumptionIndexByTs = useMemo(() => {
   const consumptionYKeys = useMemo(() => ["Total_Consumption"], []);
   const productionYKeys = useMemo(() => ["Total_Production"], []);
   const reservesYKeys = useMemo(() => ["Reserve_Amount"], []);
-  const avgReservesYKeys = useMemo(() => ["Avg_Reserve_Amount"], []);
   const envYKeys = useMemo(() => ["Avg_Temperature", "Avg_Humidity", "Avg_Light_Intensity"], []);
-  const solarYKeys = useMemo(() => ["Theoretical_Panel_Production",	"Avg_Exact_Panel_Production", "Avg_Panel_Efficiency",	"Total_Energy_Generated"], []);
+  const solarYKeys = useMemo(() => ["Theoretical_Panel_Production",	"Exact_Panel_Production", "Panel_Efficiency",	"Total_Energy_Generated"], []);
   
   const consumptionLabels = useMemo(() => ({Total_Consumption: "Consumption"}), []);
   const productionLabels = useMemo(() => ({ Total_Production: "Production" }), []);
@@ -131,7 +131,6 @@ const consumptionIndexByTs = useMemo(() => {
   
   const lastLoaded = useMemo(() => {
     const loadTime = new Date().getTime();
-    console.log("Readings data changed at", new Date(loadTime).toLocaleString());
     return loadTime;
   }, [readingsData]);
 
@@ -171,10 +170,14 @@ const consumptionIndexByTs = useMemo(() => {
       const uniqueKeys = [...new Set(resolvedTables)];
       setLoadedKeys(uniqueKeys);
       
-      console.log(`/api/monitor/${monitorId}/data?${params.toString()}`);
       const res = await api.get(`/api/monitor/${monitorId}/data?${params.toString()}`);
       const filtered = filterPayloadByRange(res.data, from, to, uniqueKeys);
-    setReadingsData(filtered);
+
+      const normalized = {...filtered};
+      for (const k of Object.keys(normalized)) {
+        if (Array.isArray(normalized[k])) normalized[k] = normalizeRowsUnits(normalized[k]);
+      }
+    setReadingsData(normalized);
 
     } catch (e) {
       console.log("FETCH MONITOR DATA ERROR:", e);

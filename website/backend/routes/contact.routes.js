@@ -34,16 +34,14 @@ router.post("/", async (req, res) => {
     await transporter.sendMail({
       from: `"Energy Monitor Website" <${process.env.SMTP_USER}>`,
       to: adminEmail,
-      subject: `[Contact] ${subject}`,
+      subject: `${subject}`,
       text:
-        `New contact message:\n\n` +
-        `Name: ${name}\n` +
         `Subject: ${subject}\n\n` +
+        `Name: ${name}\n` +
         `Message:\n${message}\n`,
       html: `
-        <h2>New Contact Message</h2>
-        <p><b>Name:</b> ${escapeHtml(name)}</p>
         <p><b>Subject:</b> ${escapeHtml(subject)}</p>
+        <p><b>Name:</b> ${escapeHtml(name)}</p>
         <p><b>Message:</b></p>
         <pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(message)}</pre>
       `,

@@ -5,6 +5,7 @@ import SearchableSelect from "../../components/SearchableSelect";
 import DataTable from "../../components/DataTable";
 import ChartCard from "../../components/charts/ChartCard";
 import LineTimeChart from "../../components/charts/LineTimeChart";
+import BarTimeChart from "../../components/charts/BarTimeChart";
 import "../../styles/AdminPages.css";
 import "../../styles/ReadingsExplorer.css";
 import { normalizeRowsUnits } from "../../utils/units"
@@ -54,7 +55,13 @@ export default function ReadingsExplorer() {
   const showYearly = interval === "yearly";
 
   const getMonitorId = (m) => (m.Monitor_ID ?? "").toString();
-  const monitorOptions = useMemo(() => monitors.map((m) => getMonitorId(m)).filter(Boolean), [monitors]);
+  const monitorOptions = useMemo(() => {
+      return monitors.map((m) => {
+        const id = String(m.Monitor_ID);
+        const label = `${m.Name}, ${m.Location}`
+        return { value: id, label };
+      });
+    }, [monitors]);
   const tableOptions = [
     { value: "_computed_energy_consumption", label: "Energy Consumption" },
     { value: "_computed_energy_production", label: "Energy Production" },
@@ -109,13 +116,21 @@ const consumptionIndexByTs = useMemo(() => {
   }, [readingsData]);
   
   const consumptionYKeys = useMemo(() => ["Total_Consumption"], []);
+  const consumptionAvgMonthlyYKeys = useMemo(() => ["Total_Consumption", "Avg_Daily_Consumption"], []);
+  const consumptionAvgYearlyYKeys = useMemo(() => ["Total_Consumption", "Avg_Monthly_Consumption"], []);
   const productionYKeys = useMemo(() => ["Total_Production"], []);
+  const productionAvgMonthlyYKeys = useMemo(() => ["Total_Production", "Avg_Daily_Production"], []);
+  const productionAvgYearlyYKeys = useMemo(() => ["Total_Production", "Avg_Monthly_Production"], []);
   const reservesYKeys = useMemo(() => ["Reserve_Amount"], []);
   const envYKeys = useMemo(() => ["Avg_Temperature", "Avg_Humidity", "Avg_Light_Intensity"], []);
   const solarYKeys = useMemo(() => ["Theoretical_Panel_Production",	"Exact_Panel_Production", "Panel_Efficiency",	"Total_Energy_Generated"], []);
   
-  const consumptionLabels = useMemo(() => ({Total_Consumption: "Consumption"}), []);
-  const productionLabels = useMemo(() => ({ Total_Production: "Production" }), []);
+  const consumptionDLabels = useMemo(() => ({Total_Consumption: "Consumption"}), []);
+  const consumptionMLabels = useMemo(() => ({Total_Consumption: "Consumption", Avg_Daily_Consumption: "Avg Daily Consumption"}), []);
+  const consumptionYLabels = useMemo(() => ({Total_Consumption: "Consumption", Avg_Monthly_Consumption: "Avg Monthly Consumption"}), []);
+  const productionDLabels = useMemo(() => ({ Total_Production: "Production" }), []);
+  const productionMLabels = useMemo(() => ({ Total_Production: "Production", Avg_Daily_Production: "Avg Daily Production"}), []);
+  const productionYLabels = useMemo(() => ({ Total_Production: "Production", Avg_Monthly_Production: "Avg Monthly Production" }), []);
   const reservesLabels = useMemo(() => ({ Reserve_Amount: "Rserve" }), []);
   const envLabels = useMemo(() => ({
     Temperature: "Temperature",
@@ -174,6 +189,7 @@ const consumptionIndexByTs = useMemo(() => {
       const filtered = filterPayloadByRange(res.data, from, to, uniqueKeys);
 
       const normalized = {...filtered};
+      console.log(Object.keys(normalized))
       for (const k of Object.keys(normalized)) {
         if (Array.isArray(normalized[k])) normalized[k] = normalizeRowsUnits(normalized[k]);
       }
@@ -339,7 +355,7 @@ const consumptionIndexByTs = useMemo(() => {
             rows={readingsData._computed_energy_consumption_daily}
             xKey="Timestamp"
             yKeys={consumptionYKeys}
-            labels={consumptionLabels}
+            labels={consumptionDLabels}
             chartRef={consumptionChartRef}
             onHoverX={(x) => setHoverConsumptionX(x)}
           />
@@ -368,14 +384,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Consumption">
-          <LineTimeChart
+          <BarTimeChart
             id="consumptionChart"
             rows={readingsData._computed_energy_consumption_monthly}
             xKey="Timestamp"
-            yKeys={consumptionYKeys}
-            labels={consumptionLabels}
+            yKeys={consumptionAvgMonthlyYKeys}
+            labels={consumptionMLabels}
             chartRef={consumptionChartRef}
-            onHoverX={(x) => setHoverConsumptionX(x)}
           />
         </ChartCard>
       </div>
@@ -402,14 +417,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Consumption">
-          <LineTimeChart
+          <BarTimeChart
             id="consumptionChart"
             rows={readingsData._computed_energy_consumption_yearly}
             xKey="Timestamp"
             yKeys={consumptionYKeys}
-            labels={consumptionLabels}
+            labels={consumptionDLabels}
             chartRef={consumptionChartRef}
-            onHoverX={(x) => setHoverConsumptionX(x)}
           />
         </ChartCard>
       </div>
@@ -442,7 +456,7 @@ const consumptionIndexByTs = useMemo(() => {
             rows={readingsData._computed_energy_production_daily}
             xKey="Timestamp"
             yKeys={productionYKeys}
-            labels={productionLabels}
+            labels={productionDLabels}
             chartRef={productionChartRef}
             onHoverX={(x) => setHoverProductionX(x)}
           />
@@ -472,14 +486,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Production">
-          <LineTimeChart
+          <BarTimeChart
             id="productionChart"
             rows={readingsData._computed_energy_production_monthly}
             xKey="Timestamp"
-            yKeys={productionYKeys}
-            labels={productionLabels}
+            yKeys={productionAvgMonthlyYKeys}
+            labels={productionMLabels}
             chartRef={productionChartRef}
-            onHoverX={(x) => setHoverProductionX(x)}
           />
         </ChartCard>
       </div>
@@ -507,14 +520,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Production">
-          <LineTimeChart
+          <BarTimeChart
             id="productionChart"
             rows={readingsData._computed_energy_production_yearly}
             xKey="Timestamp"
-            yKeys={productionYKeys}
-            labels={productionLabels}
+            yKeys={productionAvgYearlyYKeys}
+            labels={productionMLabels}
             chartRef={productionChartRef}
-            onHoverX={(x) => setHoverProductionX(x)}
           />
         </ChartCard>
       </div>
@@ -575,14 +587,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Reserves">
-          <LineTimeChart
+          <BarTimeChart
             id="reservesChart"
             rows={readingsData._computed_energy_reserves_monthly}
             xKey="Timestamp"
             yKeys={reservesYKeys}
             labels={reservesLabels}
             chartRef={reservesChartRef}
-            onHoverX={(x) => setHoverReservesX(x)}
           />
         </ChartCard>
       </div>
@@ -609,14 +620,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Reserves">
-          <LineTimeChart
+          <BarTimeChart
             id="reservesChart"
             rows={readingsData._computed_energy_reserves_yearly}
             xKey="Timestamp"
             yKeys={reservesYKeys}
             labels={reservesLabels}
             chartRef={reservesChartRef}
-            onHoverX={(x) => setHoverReservesX(x)}
           />
         </ChartCard>
       </div>
@@ -677,14 +687,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Environmental Data">
-          <LineTimeChart
+          <BarTimeChart
             id="environmentalChart"
             rows={readingsData._computed_environmental_data_monthly}
             xKey="Timestamp"
             yKeys={envYKeys}
             labels={envLabels}
             chartRef={environmentalChartRef}
-            onHoverX={(x) => setHoverEnvironmentalX(x)}
           />
         </ChartCard>
       </div>
@@ -711,14 +720,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Environmental Data">
-          <LineTimeChart
+          <BarTimeChart
             id="environmentalChart"
             rows={readingsData._computed_environmental_data_yearly}
             xKey="Timestamp"
             yKeys={envYKeys}
             labels={envLabels}
             chartRef={environmentalChartRef}
-            onHoverX={(x) => setHoverEnvironmentalX(x)}
           />
         </ChartCard>
       </div>
@@ -779,14 +787,13 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Solar Panels Data">
-          <LineTimeChart
+          <BarTimeChart
             id="solarPanelsChart"
             rows={readingsData._computed_solar_panel_data_monthly}
             xKey="Timestamp"
             yKeys={solarYKeys}
             labels={solarLabels}
             chartRef={solarChartRef}
-            onHoverX={(x) => setHoverSolarX(x)}
           />
         </ChartCard>
       </div>
@@ -813,27 +820,19 @@ const consumptionIndexByTs = useMemo(() => {
       </div>
       <div className="readings-chart">
         <ChartCard title="Solar Panels Data">
-          <LineTimeChart
+          <BarTimeChart
             id="solarPanelsChart"
             rows={readingsData._computed_solar_panel_data_yearly}
             xKey="Timestamp"
             yKeys={solarYKeys}
             labels={solarLabels}
             chartRef={solarChartRef}
-            onHoverX={(x) => setHoverSolarX(x)}
           />
         </ChartCard>
       </div>
     </div>
   )}
 </div>
-
-
-
-      <div className="readings-note">
-        If your backend returns different column names, map them in the table body.
-        The UI is ready; only the endpoint response shape needs matching.
-      </div>
     </section>
   );
 }

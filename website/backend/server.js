@@ -169,7 +169,7 @@ app.delete("/api/accounts/:email", (req, res) => {
 });
 
 app.get("/api/monitors", (req, res) => {
-	const q = "SELECT * FROM monitors";
+	const q = "SELECT * FROM monitors LEFT JOIN accounts ON monitors.User_Email = accounts.Email";
 	db.query(q, (err, data) => {
 		if (err) {
 			console.log("MONITORS DB ERROR:", err);
@@ -307,7 +307,7 @@ app.get("/api/monitor/:monitorId/data", (req, res) => {
         ORDER BY Timestamp DESC
       `;
 			const consumptionMSql = `
-        SELECT STR_TO_DATE(CONCAT(Year,'-',LPAD(Month,2,'0'),'-01'), '%Y-%m-%d') AS Timestamp, Total_Consumption
+        SELECT STR_TO_DATE(CONCAT(Year,'-',LPAD(Month,2,'0'),'-01'), '%Y-%m-%d') AS Timestamp, Total_Consumption, Avg_Daily_Consumption
         FROM _computed_energy_consumption_monthly
         WHERE Monitor_ID = ?
         ${
@@ -318,7 +318,7 @@ app.get("/api/monitor/:monitorId/data", (req, res) => {
         ORDER BY Timestamp DESC
       `;
 			const consumptionYSql = `
-        SELECT Year AS Timestamp, Total_Consumption
+        SELECT Year AS Timestamp, Total_Consumption, Avg_Monthly_Consumption
         FROM _computed_energy_consumption_yearly
         WHERE Monitor_ID = ?
         ${hasRange ? "AND Year >= YEAR(?) AND Year <= YEAR(?)" : ""}
@@ -340,7 +340,7 @@ app.get("/api/monitor/:monitorId/data", (req, res) => {
         ORDER BY Timestamp DESC
       `;
 			const productionMSql = `
-        SELECT STR_TO_DATE(CONCAT(Year,'-',LPAD(Month,2,'0'),'-01'), '%Y-%m-%d') AS Timestamp, Total_Production
+        SELECT STR_TO_DATE(CONCAT(Year,'-',LPAD(Month,2,'0'),'-01'), '%Y-%m-%d') AS Timestamp, Total_Production, Avg_Daily_Production
         FROM _computed_energy_production_monthly
         WHERE Monitor_ID = ?
         ${
@@ -351,7 +351,7 @@ app.get("/api/monitor/:monitorId/data", (req, res) => {
         ORDER BY Timestamp DESC
       `;
 			const productionYSql = `
-        SELECT Year AS Timestamp, Total_Production
+        SELECT Year AS Timestamp, Total_Production, Avg_Monthly_Production
         FROM _computed_energy_production_yearly
         WHERE Monitor_ID = ?
         ${hasRange ? "AND Year >= YEAR(?) AND Year <= YEAR(?)" : ""}
@@ -504,7 +504,7 @@ app.get("/api/monitor/:monitorId/data", (req, res) => {
 
 app.get("/api/system-logs", (req, res) => {
 	db.query(
-		"SELECT Log_ID, Actor_Email, Details, Datetime FROM system_logs ORDER BY Datetime DESC",
+		"SELECT s.Log_ID, a.PhoneNumber, s.Details, s.Datetime FROM system_logs s LEFT JOIN accounts a ON a.Email=s.Actor_Email ORDER BY Datetime DESC ",
 		(err, data) => {
 			if (err) {
 				console.log("SYSTEM LOGS DB ERROR:", err);

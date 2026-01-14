@@ -23,7 +23,7 @@ function lastNDescToAsc(rows, n) {
 }
 
 export function useAnalyticsData(monitorId) {
-  const [computedTables, setComputedTables] = useState(null);
+  const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -36,29 +36,29 @@ export function useAnalyticsData(monitorId) {
     // IMPORTANT: keep it simple and reliable: fetch all, then slice/filter client-side
     api
       .get(`/api/monitor/${monitorId}/data`)
-      .then((res) => setComputedTables(res.data))
+      .then((res) => setData(res.data))
       .catch((e) => setErr(e?.response?.data?.message || "Failed to load analytics data."))
       .finally(() => setLoading(false));
   }, [monitorId]);
 
   const computed = useMemo(() => {
-    const consD = normalizeRowsUnits(computedTables?._computed_energy_consumption_daily) || [];
-    const prodD = normalizeRowsUnits(computedTables?._computed_energy_production_daily) || [];
-    const resD = normalizeRowsUnits(computedTables?._computed_energy_reserves_daily) || [];
-    const envD = normalizeRowsUnits(computedTables?._computed_environmental_data_daily) || [];
-    const solD = normalizeRowsUnits(computedTables?._computed_solar_panel_data_daily) || [];
+    const consD = normalizeRowsUnits(data?._computed_energy_consumption_daily) || [];
+    const prodD = normalizeRowsUnits(data?._computed_energy_production_daily) || [];
+    const resD = normalizeRowsUnits(data?._computed_energy_reserves_daily) || [];
+    const envD = normalizeRowsUnits(data?._computed_environmental_data_daily) || [];
+    const solD = normalizeRowsUnits(data?._computed_solar_panel_data_daily) || [];
 
-    const consM = normalizeRowsUnits(computedTables?._computed_energy_consumption_monthly) || [];
-    const prodM = normalizeRowsUnits(computedTables?._computed_energy_production_monthly) || [];
-    const resM = normalizeRowsUnits(computedTables?._computed_energy_reserves_monthly) || [];
-    const envM = normalizeRowsUnits(computedTables?._computed_environmental_data_monthly) || [];
-    const solM = normalizeRowsUnits(computedTables?._computed_solar_panel_data_monthly) || [];
+    const consM = normalizeRowsUnits(data?._computed_energy_consumption_monthly) || [];
+    const prodM = normalizeRowsUnits(data?._computed_energy_production_monthly) || [];
+    const resM = normalizeRowsUnits(data?._computed_energy_reserves_monthly) || [];
+    const envM = normalizeRowsUnits(data?._computed_environmental_data_monthly) || [];
+    const solM = normalizeRowsUnits(data?._computed_solar_panel_data_monthly) || [];
 
-    const consY = normalizeRowsUnits(computedTables?._computed_energy_consumption_yearly) || [];
-    const prodY = normalizeRowsUnits(computedTables?._computed_energy_production_yearly) || [];
-    const resY = normalizeRowsUnits(computedTables?._computed_energy_reserves_yearly) || [];
-    const envY = normalizeRowsUnits(computedTables?._computed_environmental_data_yearly) || [];
-    const solY = normalizeRowsUnits(computedTables?._computed_solar_panel_data_yearly) || [];
+    const consY = normalizeRowsUnits(data?._computed_energy_consumption_yearly) || [];
+    const prodY = normalizeRowsUnits(data?._computed_energy_production_yearly) || [];
+    const resY = normalizeRowsUnits(data?._computed_energy_reserves_yearly) || [];
+    const envY = normalizeRowsUnits(data?._computed_environmental_data_yearly) || [];
+    const solY = normalizeRowsUnits(data?._computed_solar_panel_data_yearly) || [];
 
     const resDNorm = (resD || []).map(r => ({
       ...r,
@@ -114,7 +114,7 @@ export function useAnalyticsData(monitorId) {
       mtdCons: sum(cons30, "Total_Consumption"),
       mtdProd: sum(prod30, "Total_Production"),
     };
-  }, [computedTables]);
+  }, [data]);
 
-  return { raw: computedTables, ...computed, loading, err };
+  return { raw: data, ...computed, loading, err };
 }

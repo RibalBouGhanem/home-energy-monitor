@@ -46,7 +46,7 @@ export default function SystemLogsPage() {
     if (s) {
       list = list.filter((row) => {
         const details = (row.Details).toLowerCase();
-        const email = (row.Actor_Email).toLowerCase();
+        const email = (row.PhoneNumber).toLowerCase();
         const dt = (row.Datetime).toLowerCase();
         const id = String(row.Log_ID).toLowerCase();
         return details.includes(s) || email.includes(s) || dt.includes(s) || id.includes(s);

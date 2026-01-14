@@ -1,37 +1,55 @@
 import serial
 import mysql.connector
+import re
 
-PORT = "COM4"
+PORT = "COM3"
 BAUD_RATE = 9600
 
-voltage = 0
-current = 0
-power = 0
-
-bluetooth = serial.Serial(PORT, BAUD_RATE)
+arduino = serial.Serial(PORT, BAUD_RATE)
 
 db = mysql.connector.connect(
-    host = "localhost",
-    user = "root",
-    password = "",
-    database = "company_energy_monitor"
+    host="localhost",
+    user="root",
+    password="",
+    database="company_energy_monitor",
 )
+cursor = db.cursor(buffered=True)  # buffered helps avoid unread-result issues
 
-cursor = db.cursor()
+insert_energy = """
+INSERT INTO energy_production (Monitor_ID, Timestamp, Production_Value)
+VALUES (%s, NOW(), %s)
+"""
 
+insert_env = """
+INSERT INTO environmental_data (Monitor_ID, Timestamp, Light_Intensity, Temperature, Humidity)
+VALUES (%s, NOW(), %s, %s, %s)
+"""
 
-while True:
-    try:
-        data = bluetooth.readline().decode().strip()
-        print("Received: ", data)
-        power = data
+try:
+    while True:
+        data = arduino.readline().decode(errors="ignore").strip()
+        if not data:
+            continue
 
-        insert_query = f"INSERT INTO energy_production (Monitor_ID, Timestamp, Production_Value) VALUES (1, NOW(), {power})"
-        cursor.execute(insert_query)
+        print("Received:", data)
+
+        nums = re.findall(r"\d+(?:\.\d+)?", data)
+        if len(nums) < 4:
+            continue  # skip incomplete lines
+
+        hum, temp, power, light = map(float, nums[:4])
+
+        cursor.execute(insert_energy, (1, power))
+        cursor.execute(insert_env, (1, light, temp, hum))
         db.commit()
-    except KeyboardInterrupt:
-        print("Stopping...")
-        empty_table_query = "DELETE FROM sample_table WHERE Year(Timestamp) > 2025"
-        cursor.execute(empty_table_query)
-        db.commit()
-        break
+
+except KeyboardInterrupt:
+    print("Stopping...")
+    empty_table_query = "DELETE FROM energy_production, environmental_data WHERE YEAR(Timestamp) > 2025"
+    cursor.execute(empty_table_query)
+    db.commit()
+
+finally:
+    cursor.close()
+    db.close()
+    arduino.close()

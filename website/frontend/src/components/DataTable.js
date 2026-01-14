@@ -45,7 +45,7 @@ export default function DataTable({
       return `${value} W`;
     }
     if (col.toLowerCase().includes("total") || col.toLowerCase().includes("reserve") || col.toLowerCase().includes("production")) {
-      return `${value} Wh`;
+      return `${value} kWh`;
     }
     if (col.toLowerCase().includes("light")) {
       return `${value} Lux`;

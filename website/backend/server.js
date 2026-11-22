@@ -38,37 +38,36 @@ app.post("/login", (req, res) => {
 		}
 		const passwordMatch = bcrypt.compareSync(password, data[0].password);
 		// const passwordMatch = password == data[0].password;
-		if (passwordMatch) {
-			const user = data[0];
-			if (user.isAdmin) {
-				return res.json({
-					user: {
-						email: user.email,
-						isAdmin: user.isAdmin,
-					},
-					token: "authenticated",
-				});
-			}
-			const monitorsQ = `SELECT m.Monitor_ID, a.Name, m.Location, m.Status, m.Microprocessor_Type, m.Installation_Date 
-                        FROM monitors m
-                        LEFT JOIN accounts a
-                        ON m.User_Email = a.Email`;
-			db.query(monitorsQ, [], (error, data1) => {
-				if (error) return res.status(500).json({ message: "DB error" });
-				if (data1.length === 0) console.log("Monitor not found for:", email, error);
-				return res.json({
-					user: {
-						email: user.email,
-						name: user.name,
-						isAdmin: user.isAdmin,
-					},
-					token: "authenticated",
-					monitors: data1,
-				});
-			});
-		} else{
+		if (!passwordMatch)
 			return res.status(401).json({ message: "Invalid email or password" });
+
+		const user = data[0];
+		if (user.isAdmin) {
+			return res.json({
+				user: {
+					email: user.email,
+					name: user.name,
+					isAdmin: user.isAdmin,
+				},
+				token: "authenticated",
+			});
 		}
+		const monitorsQ = `SELECT m.Monitor_ID, m.Location, m.Status, m.Microprocessor_Type, m.Installation_Date 
+					FROM monitors m
+					WHERE m.User_Email = ?`;
+		db.query(monitorsQ, [user.email], (error, data1) => {
+			if (error) return res.status(500).json({ message: "DB error" });
+			if (data1.length === 0) console.log("Monitor not found for:", email, error);
+			return res.json({
+				user: {
+					email: user.email,
+					name: user.name,
+					isAdmin: user.isAdmin,
+				},
+				token: "authenticated",
+				monitors: data1,
+			});
+		});
 		if (err) {
 			console.log("LOGIN DB ERROR:", err);
 			return res.status(500).json({ message: "DB error" });

@@ -21,10 +21,7 @@ const companyDB = {
 	database: "company_energy_monitor",
 };
 
-// TO-DO: if implementing multiple databases for the corresponding websites fails, remove the following line and always use companyDB,
-// and create a new react project for home_energy_monitor by copying this project and excluding certain pages and components such as login, admin, and others
-
-const db = mysql.createConnection(companyDB); // default to use companyDB
+const db = mysql.createConnection(companyDB);
 
 db.connect((err) => {
 	if (err) console.log("DB CONNECT ERROR:", err);
@@ -33,13 +30,14 @@ db.connect((err) => {
 
 app.post("/login", (req, res) => {
 	const { email, password } = req.body;
-	const q = "SELECT email, isAdmin, password FROM accounts WHERE email = ?";
+	const q = "SELECT email, name, isAdmin, password FROM accounts WHERE email = ?";
 	db.query(q, [email], (err, data) => {
 		if (data.length === 0) {
 			console.log("INVALID CREDENTIALS:", email, err);
 			return res.status(401).json({ message: "Invalid email or password" });
 		}
 		const passwordMatch = bcrypt.compareSync(password, data[0].password);
+		// const passwordMatch = password == data[0].password;
 		if (passwordMatch) {
 			const user = data[0];
 			if (user.isAdmin) {
@@ -61,12 +59,15 @@ app.post("/login", (req, res) => {
 				return res.json({
 					user: {
 						email: user.email,
+						name: user.name,
 						isAdmin: user.isAdmin,
 					},
 					token: "authenticated",
 					monitors: data1,
 				});
 			});
+		} else{
+			return res.status(401).json({ message: "Invalid email or password" });
 		}
 		if (err) {
 			console.log("LOGIN DB ERROR:", err);

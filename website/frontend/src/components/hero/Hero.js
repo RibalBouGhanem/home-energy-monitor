@@ -2,6 +2,7 @@ import React from "react";
 import Shapes from "./shapes"
 import Buildings from "./buildings"
 import StatCard from "../dashboard/StatCard";
+import {useAuth} from "../../auth/AuthProvider";
 
 const STATS = [
   {
@@ -61,6 +62,7 @@ const STATS = [
 ];
 
 export default function Hero() {
+  const {user} = useAuth();
 	return (
 		<section className="hero" id="home">
 			<div className="hero-bg"></div>
@@ -72,7 +74,7 @@ export default function Hero() {
 						Your Energy Data
 					</h1>
 					<p>
-						Welcome , your home's energy monitor has some data available to for you!
+						Welcome {user?.name}, your home's energy monitor has some data available to for you!
 						Navigate to the page you'd like in order to check out more information on your home's energy!
 					</p>
 					<a href="#dashboard" className="cta-button">
@@ -82,16 +84,6 @@ export default function Hero() {
 
 				<Buildings/>
 			</div>
-			{/* <div className="dashboard-section" id="dashboard">
-				<div className="dashboard-container">
-				<h2 className="section-title">Dashboard Overview</h2>
-				<div className="stats-grid">
-					{STATS.map((stat) => (
-					<StatCard key={stat.title} {...stat} />
-					))}
-				</div>
-				</div>
-			</div> */}
 		</section>
 	);
 }

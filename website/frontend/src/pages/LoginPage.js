@@ -5,35 +5,39 @@ import { useAuth } from "../auth/AuthProvider";
 import "../styles/LoginPage.css"
 
 const LoginPage = () => {
-  const navigate = useNavigate();
-  const { user, token, setUser, setToken, monitors, setMonitors} = useAuth();
+	const navigate = useNavigate();
+	const { user, token, setUser, setToken, monitors, setMonitors} = useAuth();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState("success");
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState("");
+	const [status, setStatus] = useState("success");
+	const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+	const handleSubmit = async (e) => {
+	if (loading)
+		return;
     e.preventDefault();
     setError("");
-
     try {
-      const res = await api.post("/login", { email, password });
-      setUser(res.data.user);
-      setToken(res.data.token);
-	  setMonitors(res.data.monitors);
+		const res = await api.post("/login", { email, password });
+		setLoading(true);
+		setUser(res.data.user);
+		setToken(res.data.token);
+		setMonitors(res.data.monitors);
 
       // role-based redirect
-      if (res.data.user.isAdmin) {
-		navigate("/admin/users");
-	  } else {
-		navigate("/home");
-	  }
+		if (res.data.user.isAdmin) {
+			navigate("/admin/users");
+		} else {
+			navigate("/home");
+		}
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
-	  setStatus("error");
+		setError(err.response?.data?.message || "Login failed");
+		setStatus("error");
+		setLoading(false);
     }
-  };
+};
 
 	return (
 		<main className="login-page">
@@ -110,7 +114,7 @@ const LoginPage = () => {
 							/>
 						</div>
 
-						<button type="submit" className="cta-button login-submit">
+						<button type="submit" className="cta-button login-submit" disabled={loading}>
 							Log In
 						</button>
 

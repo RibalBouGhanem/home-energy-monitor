@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
     localStorage.removeItem("monitors");
   };
-  
+
   return (
     <AuthContext.Provider value={{ 
       user,

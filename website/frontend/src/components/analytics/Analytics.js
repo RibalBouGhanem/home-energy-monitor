@@ -65,9 +65,6 @@ function mergeDaily(consDaily, prodDaily) {
   return Array.from(map.values()).sort((a, b) => a.Timestamp - b.Timestamp);
 }
 
-
-
-
 export default function Analytics() {
   // 1) Get first monitorId from localStorage
   const monitors = useMemo(() => {

@@ -30,6 +30,9 @@ db.connect((err) => {
 
 app.post("/login", (req, res) => {
 	const { email, password } = req.body;
+	if (!email || !password) {
+		return res.status(400).json({ message: "Email and password are required" });
+	}
 	const q = "SELECT email, name, isAdmin, password FROM accounts WHERE email = ?";
 	db.query(q, [email], (err, data) => {
 		if (data.length === 0) {

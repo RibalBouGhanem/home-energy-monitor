@@ -26,16 +26,17 @@ import SystemLogsPage from "../pages/admin/SystemLogs";
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireRole/>}>
+		<Route path="/" element={<LoginPage />} />
+      </Route>
 
       {/*User area */}
       <Route element={<RequireRole userOnly />}>
-          <Route element={<UserLayout />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/contact" element={<Contact />} />
+		<Route path="/home" element={<UserLayout />}>
+          <Route path="dashboard" element={<Home />} />
+          <Route path="analytics" element={<Analytics />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="contact" element={<Contact />} />
         </Route>
       </Route>
 

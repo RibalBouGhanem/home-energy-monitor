@@ -18,7 +18,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    navigate("/");
   };
 
   const links = user?.isAdmin
@@ -30,16 +30,16 @@ export default function Navbar() {
         { to: "/admin/system-logs", label: "System Logs" },
       ]
     : [
-        { to: "/home", label: "Home", end: true },
-        { to: "/analytics", label: "Analytics" },
-        { to: "/reports", label: "Reports" },
-        { to: "/contact", label: "Contact" },
+        { to: "/home/dashboard", label: "Dashboard", end: true },
+        { to: "/home/analytics", label: "Analytics" },
+        { to: "/home/reports", label: "Reports" },
+        { to: "/home/contact", label: "Contact" },
       ];
 
   return (
     <nav id="navbar" className={user?.isAdmin ? "navbar-admin" : ""}>
       <div className="nav-container">
-        <NavLink to={user?.isAdmin ? "/admin" : "/"} className="logo" onClick={() => setOpen(false)}>
+        <NavLink to={user?.isAdmin ? "/admin" : "/home"} className="logo" onClick={() => setOpen(false)}>
           <div className="logo-icon">
             <svg viewBox="0 0 24 24">
               <path d="M3 13h2v8H3zm4-8h2v13H7zm4-2h2v15h-2zm4 4h2v11h-2zm4-2h2v13h-2z" />
@@ -64,7 +64,7 @@ export default function Navbar() {
 
         <div className="nav-actions">
           {!user ? (
-            <NavLink className="nav-auth-link" to="/login">
+            <NavLink className="nav-auth-link" to="/">
               Log in
             </NavLink>
           ) : (

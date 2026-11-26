@@ -30,7 +30,7 @@ const LoginPage = () => {
 		if (res.data.user.isAdmin) {
 			navigate("/admin/users");
 		} else {
-			navigate("/home");
+			navigate("/home/dashboard");
 		}
     } catch (err) {
 		setError(err.response?.data?.message || "Login failed");
